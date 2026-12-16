@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getAvailability, mapDbRowToExisting } from '@/lib/booking/availabilityService'
+import { isAfterLastBookingDate } from '@/lib/booking/config'
 import type { AvailabilityResponse } from '@/lib/booking/types'
 
 /** 伦敦当前时间（分钟数，如 14:30 → 870） */
@@ -52,6 +53,16 @@ export async function GET(request: NextRequest) {
   }
 
   try {
+    // 结业：晚于最后可预约日期的日期一律无可用时段
+    if (isAfterLastBookingDate(date)) {
+      const resp: AvailabilityResponse = {
+        date, partySize, acceptsSharing,
+        startTimeFilter, durationFilter,
+        results: [],
+      }
+      return NextResponse.json(resp)
+    }
+
     const supabase = createAdminClient()
 
     // 检查日期是否被整天封禁

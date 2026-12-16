@@ -7,7 +7,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { AvailabilityResult } from '@/lib/booking/types'
-import { BUSINESS_CONFIG, CLOSED_WEEKDAYS } from '@/lib/booking/config'
+import { BUSINESS_CONFIG, CLOSED_WEEKDAYS, LAST_BOOKING_DATE } from '@/lib/booking/config'
 import { useLanguage } from '@/lib/i18n/LanguageContext'
 import { t, pick } from '@/lib/i18n/translations'
 
@@ -147,7 +147,10 @@ export default function BookingPage() {
 
   const isCurrentMonth = year === iy && month === im
   const maxDate = useMemo(() => {
-    const d = new Date(today); d.setMonth(d.getMonth() + 1); return d.toISOString().slice(0, 10)
+    const d = new Date(today); d.setMonth(d.getMonth() + 1)
+    const oneMonthAhead = d.toISOString().slice(0, 10)
+    // 结业：可预约日期最晚到 LAST_BOOKING_DATE，取「一个月后」与「结业日」中较早者
+    return oneMonthAhead < LAST_BOOKING_DATE ? oneMonthAhead : LAST_BOOKING_DATE
   }, [today])
   const maxYear  = useMemo(() => parseInt(maxDate.slice(0, 4)), [maxDate])
   const maxMonth = useMemo(() => parseInt(maxDate.slice(5, 7)) - 1, [maxDate])

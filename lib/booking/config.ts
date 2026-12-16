@@ -39,6 +39,15 @@ export const DISABLED_TABLE_CODES: string[] = ['S4', 'S5']
 // 前台日历和 API 均会拒绝这些星期几的预约
 export const CLOSED_WEEKDAYS: number[] = [1]  // 周一休息
 
+// 门店结业：此日期（含当天）之后不再接受任何在线预约
+// 前台日历会把 12.24 之后的日期全部置灰，API 也会拒绝
+export const LAST_BOOKING_DATE = '2026-12-24'
+
+// date 是否晚于最后可预约日期（"YYYY-MM-DD" 可直接按字符串比较）
+export function isAfterLastBookingDate(date: string): boolean {
+  return date > LAST_BOOKING_DATE
+}
+
 export type TableType = 'single' | 'double' | 'four'
 
 // 人数分类
